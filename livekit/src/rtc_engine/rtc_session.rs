@@ -1637,15 +1637,11 @@ impl SessionInner {
             for codec in capabilities.codecs {
                 let mime_type = codec.mime_type.to_lowercase();
                 if mime_type == format!("video/{}", options.video_codec.as_str()) {
-                    if let Some(sdp_fmtp_line) = codec.sdp_fmtp_line.as_ref() {
-                        // for h264 codecs that have sdpFmtpLine available, use only if the
-                        // profile-level-id is 42e01f for cross-browser compatibility
-                        if sdp_fmtp_line.contains("profile-level-id=42e01f") {
-                            matched.push(codec);
-                            continue;
-                        }
-                    }
-                    partial_matched.push(codec);
+                    // Pollis patch (Lane B of actuallydan/pollis#305): we
+                    // don't pin the 42e01f H.264 profile. Our peers are
+                    // all the same Rust client, and the pin caps H.264
+                    // fallback at 720p Constrained Baseline.
+                    matched.push(codec);
                 } else {
                     unmatched.push(codec);
                 }
